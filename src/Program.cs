@@ -34,12 +34,13 @@ public class Hub:Window {
  bool busy;
  static SolidColorBrush Brush(string hex)=>new((Color)ColorConverter.ConvertFromString(hex));
  public Hub(){
- Title="Media Catalog Studio Launcher v1.2.0";Width=1000;Height=760;MinWidth=800;MinHeight=620;Background=Brush("#101827");FontFamily=new("Segoe UI");Foreground=Brush("#E5EDFA");
+ try{Icon=BitmapFrame.Create(new Uri("pack://application:,,,/MediaCatalogStudioLauncher.ico"));}catch{}
+ Title="Media Catalog Studio Launcher v1.2.1";Width=1000;Height=760;MinWidth=800;MinHeight=620;Background=Brush("#101827");FontFamily=new("Segoe UI");Foreground=Brush("#E5EDFA");
  Directory.CreateDirectory(Data);try{if(File.Exists(Config))foreach(var kv in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(Config))??new())paths[kv.Key]=kv.Value;}catch(Exception ex){status.Text="Settings could not be read: "+ex.Message;}
- http.DefaultRequestHeaders.UserAgent.ParseAdd("MediaCatalogStudioLauncher/1.2.0");
+ http.DefaultRequestHeaders.UserAgent.ParseAdd("MediaCatalogStudioLauncher/1.2.1");
  var root=new DockPanel{Margin=new(20)};Content=new Border{Background=Brush("#111827"),BorderBrush=Brush("#35445D"),BorderThickness=new(1),CornerRadius=new(16),Child=root,Margin=new(5)};
  var head=new DockPanel{Margin=new(0,0,0,20)};DockPanel.SetDock(head,Dock.Top);root.Children.Add(head);
- var version=Text("v1.2.0",12,"#A9BBD5");version.VerticalAlignment=VerticalAlignment.Center;DockPanel.SetDock(version,Dock.Right);head.Children.Add(version);
+ var version=Text("v1.2.1",12,"#A9BBD5");version.VerticalAlignment=VerticalAlignment.Center;DockPanel.SetDock(version,Dock.Right);head.Children.Add(version);
  var brand=new Border{Width=48,Height=48,CornerRadius=new(12),Background=Brush("#4263EB"),Margin=new(0,0,10,0),Child=new TextBlock{Text="▱",FontSize=32,Foreground=Brush("#FFFFFF"),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};DockPanel.SetDock(brand,Dock.Left);head.Children.Add(brand);
  var titles=new StackPanel();titles.Children.Add(Text("Media Catalog Studio",23,"#F4F7FF",true));titles.Children.Add(Text("MULTIMEDIA MANAGEMENT SUITE",11,"#A9BBD5"));head.Children.Add(titles);
  var top=new StackPanel{Margin=new(0,0,0,12)};DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);top.Children.Add(Line());var hero=Text("Your media. Organized.",21,"#F4F7FF",true);hero.Margin=new(0,20,0,3);top.Children.Add(hero);
@@ -56,7 +57,7 @@ public class Hub:Window {
  }
 
  static BitmapImage DecodeArtwork(Stream stream){var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.DecodePixelWidth=1280;bitmap.StreamSource=stream;bitmap.EndInit();bitmap.Freeze();return bitmap;}
- ImageSource? LoadArtwork(Studio a){try{var path=Path.Combine(ArtDir,a.Repo+".png");if(File.Exists(path)){using var stream=File.OpenRead(path);return DecodeArtwork(stream);}}catch{}try{var resource=Application.GetResourceStream(new Uri("pack://application:,,,/Assets/"+a.Repo+".xaml"));if(resource!=null){using var stream=resource.Stream;return (ImageSource)System.Windows.Markup.XamlReader.Load(stream);}}catch{}return null;}
+ ImageSource? LoadArtwork(Studio a){try{var path=Path.Combine(ArtDir,a.Repo+".png");if(File.Exists(path)){using var stream=File.OpenRead(path);return DecodeArtwork(stream);}}catch{}try{var png=Application.GetResourceStream(new Uri("pack://application:,,,/Assets/"+a.Repo+".png"));if(png!=null){using var stream=png.Stream;return DecodeArtwork(stream);}}catch{}try{var resource=Application.GetResourceStream(new Uri("pack://application:,,,/Assets/"+a.Repo+".xaml"));if(resource!=null){using var stream=resource.Stream;return (ImageSource)System.Windows.Markup.XamlReader.Load(stream);}}catch{}return null;}
  void RefreshArtwork(){foreach(var a in Apps.Take(3))artwork[a.Repo].Source=LoadArtwork(a);}
  void SaveArtwork(Studio a,BitmapImage bitmap){Directory.CreateDirectory(ArtDir);var path=Path.Combine(ArtDir,a.Repo+".png");var temp=path+".tmp";try{using(var output=File.Create(temp)){var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));encoder.Save(output);}File.Move(temp,path,true);}finally{if(File.Exists(temp))File.Delete(temp);}}
  Task ImportArtwork(Window owner){var d=new OpenFileDialog{Filter="Tile artwork pack (*.zip)|*.zip",FileName="CatalogStudio-Tile-Artwork.zip"};if(d.ShowDialog(owner)!=true)return Task.CompletedTask;using var zip=ZipFile.OpenRead(d.FileName);var decoded=new Dictionary<Studio,BitmapImage>();foreach(var a in Apps.Take(3)){var name=a.Repo+".png";var entry=zip.GetEntry(name)??throw new IOException("Missing "+name+" in artwork pack.");if(entry.Length>20*1024*1024)throw new IOException("Image exceeds 20 MB: "+name);using var raw=entry.Open();using var buffer=new MemoryStream();raw.CopyTo(buffer);buffer.Position=0;decoded[a]=DecodeArtwork(buffer);}foreach(var item in decoded)SaveArtwork(item.Key,item.Value);RefreshArtwork();status.Text="Tile artwork imported successfully.";MessageBox.Show(owner,"All three tile images were updated.","Tile artwork");return Task.CompletedTask;}

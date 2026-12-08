@@ -6,3 +6,6 @@ Three-card launcher, dark palette, banner artwork, settings dialog, contextual i
 
 ### v1.2.0
 Suite settings supports importing a ZIP containing MediaCatalogStudio.png, PhotoCatalogStudio.png and MusicCatalogStudio.png, or choosing individual PNG/JPEG/BMP tile images. Artwork is stored locally under %LOCALAPPDATA%/MediaCatalogStudioLauncher/Artwork and persists through updates. Original embedded vector images remain available as fallback. Images use uniform scaling without cropping.
+
+### v1.2.1
+Embedded approved application and installer icon and default PNG tile artwork. Custom local artwork overrides are preserved; restoring defaults uses the bundled PNGs with vector fallback.
