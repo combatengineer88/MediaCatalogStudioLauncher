@@ -9,3 +9,6 @@ Suite settings supports importing a ZIP containing MediaCatalogStudio.png, Photo
 
 ### v1.2.1
 Embedded approved application and installer icon and default PNG tile artwork. Custom local artwork overrides are preserved; restoring defaults uses the bundled PNGs with vector fallback.
+
+### v1.3.0
+Offline searchable Help Center with F1, linked topics and persistent setup checklist. Official bundled tile artwork is fixed; import, selection and restore controls removed. Old local artwork files are ignored, not deleted. Existing executable locations and icons preserved.

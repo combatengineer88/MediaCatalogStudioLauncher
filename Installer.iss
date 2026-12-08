@@ -2,11 +2,11 @@
 SetupIconFile=src\MediaCatalogStudioLauncher.ico
 AppId=MediaCatalogStudioLauncher
 AppName=Media Catalog Studio Launcher
-AppVersion=1.2.1
+AppVersion=1.3.0
 DefaultDirName={localappdata}\Programs\MediaCatalogStudioLauncher
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=MediaCatalogStudioLauncher_1.2.1_Setup
+OutputBaseFilename=MediaCatalogStudioLauncher_1.3.0_Setup
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
